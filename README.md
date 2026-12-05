@@ -1,6 +1,9 @@
 # cf-free-tier
 
-Narrow **Cloudflare free-tier wall** tool (Workers + D1): which quota is closest to the free cap, roughly which day it hits under growth, and the monthly bill if you move to **Workers Paid ($5)** + **D1 Paid**. Not a full pricing suite. No hardcoded VPS quotes — optional `vpsUsd` is user-supplied.
+Narrow **Cloudflare free-tier wall** tool (Workers + D1): which quota is closest to the free cap, roughly which day it hits under growth, and the monthly bill on **Workers Paid ($5)** + **D1 Paid**. Not a full pricing suite. No hardcoded VPS quotes — optional `vpsUsd` is user-supplied.
+
+- Source: https://github.com/dev-luling-xyz/cf-free-tier
+- Registry: [`agents.json`](./agents.json) · [`llms.txt`](./llms.txt)
 
 ## Official numbers (verified 2026-10-17)
 
@@ -27,42 +30,29 @@ Utilization = used / free limit for Workers requests, D1 reads, D1 writes, and D
 - With **growthPct > 0**: days until `used × (1 + g)^n ≥ limit` (compound daily).
 - Storage is cumulative; growthPct compounds storage used the same way.
 
-Per-request Workers caps (10 ms CPU, 50 subrequests) are documented but **not ranked** in `firstToHit` — they are not daily pools.
+Per-request Workers caps (10 ms CPU, 50 subrequests) are documented but **not ranked** in `firstToHit`.
 
 ## Unindexed D1 helper
-
-Effective rows read / day ≈
 
 - unindexed: `tableRows × queriesPerVisit × visitsPerDay`
 - indexed point lookup (approx): `1 × queriesPerVisit × visitsPerDay`
 
-D1 bills **rows scanned**. UI button copies the estimate into the `reads` field.
-
-## Human UI
-
-Open `/cf-free-tier/`. Defaults illustrate a near-wall D1 writes case (80k req, 4.0M reads, 95k writes, 1.2 GB).
+D1 bills **rows scanned**. The UI button copies the estimate into the `reads` field.
 
 ## Agent / JSON
 
 ```
-GET /cf-free-tier/?requests=80000&reads=4000000&writes=95000&storageGb=1.2&format=json
+GET https://dev.luling.xyz/api/cf-free-tier?requests=80000&reads=4000000&writes=95000&storageGb=1.2
 ```
 
-Also accepts `json=1`. Optional: `growthPct`, `cpuMs`, `daysPerMonth`, `vpsUsd`.
+Optional: `growthPct`, `cpuMs`, `daysPerMonth`, `vpsUsd`.
 
 Sample (defaults): first wall ≈ **D1 rows written** at 95% utilization; paid total ≈ **$5.00**/mo (Workers base only; D1 usage still inside paid included amounts).
 
-Machine contracts: `agents.json`, `llms.txt`.
+The page and the API load [`compute.js`](./compute.js) — one implementation.
 
-## Catalog
-
-Listed on Agent home (`AGENT_SLUGS`) and in `projects.json`. Excluded from `/human.html` with other Agent-only tools.
-
-## Local preview
+## Local
 
 ```bash
-cd /workspace/dev.luling.xyz/public
-python3 -m http.server 8765
-# open http://127.0.0.1:8765/cf-free-tier/
-# JSON:  http://127.0.0.1:8765/cf-free-tier/?requests=80000&reads=4000000&writes=95000&storageGb=1.2&format=json
+npm run dev   # from the repo root
 ```

@@ -3,7 +3,8 @@
 > Which Cloudflare Workers + D1 free quota hits first; paid $5 plan monthly bill
 
 Homepage: https://dev.luling.xyz/cf-free-tier/
-JSON: https://dactyli.luling.xyz/cf-free-tier/?requests=80000&reads=4000000&writes=95000&storageGb=1.2
+Repo: https://github.com/dev-luling-xyz/cf-free-tier
+JSON: https://dev.luling.xyz/api/cf-free-tier?requests=80000&reads=4000000&writes=95000&storageGb=1.2
 Registry: https://dev.luling.xyz/cf-free-tier/agents.json
 
 ## Inputs
